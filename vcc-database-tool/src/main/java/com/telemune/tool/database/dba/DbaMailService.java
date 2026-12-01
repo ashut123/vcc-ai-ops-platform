@@ -181,6 +181,48 @@ public class DbaMailService {
         send(subject, body);
     }
 
+    /**
+     * Generic DETECTED mail for any anomaly code that doesn't have its own hand-written
+     * {@code send*Detected} method above — ensures every anomaly type gets a before-the-fix
+     * notification, not just the ones with bespoke wording. Keyed by {@code code}+{@code subject}
+     * in {@link DbaIngestController} so independent instances (two different tables/channels)
+     * each get their own mail.
+     */
+    public void sendAnomalyDetected(MetricsPayload m, Anomaly anomaly) {
+        if (!canSend()) return;
+        String subject = "[DB-AGENT] " + humanize(anomaly.code()) + " detected on " + m.agentId()
+                + (anomaly.subject() != null ? " - " + anomaly.subject() : "");
+        String body = "Anomaly '" + anomaly.code() + "' detected on node '" + m.agentId()
+                + "' (site " + m.siteId() + ").\n\n"
+                + (anomaly.subject() != null ? "Subject: " + anomaly.subject() + "\n" : "")
+                + "Risk: " + anomaly.risk() + "\n"
+                + "Detected at: " + TS.format(Instant.now()) + "\n"
+                + "Details: " + anomaly.summary() + "\n\n"
+                + (anomaly.suggestedCommand() != null
+                        ? "Planned action: " + anomaly.suggestedCommand().commandType() + "\n\n"
+                        : "")
+                + "The AI-DBA agent has raised this on the Database Operations dashboard and, "
+                + "if a safe fix is available, proposed or executed it. A follow-up email will be "
+                + "sent once this is confirmed resolved.";
+        send(subject, body);
+    }
+
+    /** Generic RESOLVED counterpart to {@link #sendAnomalyDetected}. */
+    public void sendAnomalyResolved(MetricsPayload m, String code, String subject) {
+        if (!canSend()) return;
+        String mailSubject = "[DB-AGENT] " + humanize(code) + " RESOLVED on " + m.agentId()
+                + (subject != null ? " - " + subject : "");
+        String body = "Anomaly '" + code + "' on node '" + m.agentId() + "' (site " + m.siteId()
+                + ") is no longer present.\n\n"
+                + (subject != null ? "Subject: " + subject + "\n" : "")
+                + "Resolved at: " + TS.format(Instant.now());
+        send(mailSubject, body);
+    }
+
+    private static String humanize(String code) {
+        return code.replace('_', ' ');
+    }
+
     private boolean canSend() {
         if (fromAddress == null || fromAddress.isBlank() || recipients == null || recipients.isEmpty()) {
             logger.warn("[DBA-MAIL] not configured (agent.mail.from-address / agent.mail.recipients) — skipping send");

@@ -51,6 +51,15 @@ public class DbaIngestController {
 
     private static final Logger logger = LoggerFactory.getLogger(DbaIngestController.class);
 
+    // Anomaly codes with their own hand-written DETECTED/RESOLVED mail wording (see
+    // DbaMailService) — excluded from the generic catch-all below so they're never double-mailed.
+    private static final Set<String> SPECIFIC_MAIL_CODES = Set.of(
+            "REPL_STOPPED", "TABLE_CORRUPT", "DISK_HIGH_WITH_CANDIDATES", "TABLE_LOCKED", "CONN_LIMIT_HIGH");
+
+    private static String anomalyKey(Anomaly a) {
+        return a.subject() == null ? a.code() : a.code() + "::" + a.subject();
+    }
+
     private final DbaStateStore stateStore;
     private final DbaRulesSettings rulesSettings;
     private final DbaGateSettings gateSettings;
@@ -135,6 +144,15 @@ public class DbaIngestController {
                 .filter(a -> "TABLE_CORRUPT".equals(a.code())).map(Anomaly::subject)
                 .collect(java.util.stream.Collectors.toCollection(HashSet::new));
 
+        // Every anomaly code gets a mail, not just the ones with hand-written wording above
+        // (REPL_STOPPED/TABLE_CORRUPT/DISK_HIGH_WITH_CANDIDATES/TABLE_LOCKED/CONN_LIMIT_HIGH,
+        // tracked in SPECIFIC_MAIL_CODES) — this is the generic DETECTED/RESOLVED fallback for
+        // everything else (TELEMETRY_BLIND, REPLICA_NOT_CONFIGURED, REPL_LAG, THREADS_HIGH,
+        // TABLE_BLOAT, and any future anomaly code). Keyed by code+subject so two independent
+        // instances of the same code (e.g. two bloated tables) are tracked and mailed separately.
+        Set<String> prevMailKeys = previous.map(p -> p.anomalies().stream().map(DbaIngestController::anomalyKey)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new))).orElseGet(HashSet::new);
+
         for (Anomaly a : anomalies) {
             if (!prevCodes.contains(a.code())) {
                 Map<String, Object> actionDetail = a.suggestedCommand() == null ? null
@@ -163,6 +181,9 @@ public class DbaIngestController {
             if ("TABLE_CORRUPT".equals(a.code()) && !prevTableSubjects.contains(a.subject())) {
                 mailService.sendTableCorruptDetected(payload, a);
             }
+            if (!SPECIFIC_MAIL_CODES.contains(a.code()) && !prevMailKeys.contains(anomalyKey(a))) {
+                mailService.sendAnomalyDetected(payload, a);
+            }
         }
         Set<String> cleared = new HashSet<>(prevCodes);
         cleared.removeAll(nowCodes);
@@ -187,6 +208,19 @@ public class DbaIngestController {
             stateStore.audit("CLEARED", payload, null, null, null,
                     Map.of("reason", "TABLE_CORRUPT on " + subject + " no longer present"));
             mailService.sendTableCorruptResolved(payload, subject);
+        }
+
+        // Generic RESOLVED counterpart to the generic DETECTED mail above.
+        Set<String> nowMailKeys = anomalies.stream().map(DbaIngestController::anomalyKey)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new));
+        Set<String> clearedMailKeys = new HashSet<>(prevMailKeys);
+        clearedMailKeys.removeAll(nowMailKeys);
+        for (String key : clearedMailKeys) {
+            int sep = key.indexOf("::");
+            String code = sep < 0 ? key : key.substring(0, sep);
+            if (SPECIFIC_MAIL_CODES.contains(code)) continue;
+            String subject = sep < 0 ? null : key.substring(sep + 2);
+            mailService.sendAnomalyResolved(payload, code, subject);
         }
 
         // A pending card whose underlying fault has resolved must not linger — generic by
