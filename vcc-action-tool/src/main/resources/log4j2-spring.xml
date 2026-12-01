@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  File logging for vcc-action-tool.
+
+  Why a custom config instead of just `logging.file.name`: Spring Boot's bundled
+  log4j2-file.xml names every archive "app-*.log.gz" under ${LOG_PATH}/yyyy-MM/, so
+  multiple services sharing one log directory overwrite each other's archives. It also
+  sets no DefaultRolloverStrategy max, meaning archives accumulate without bound.
+
+  Log directory resolution order:
+    -DVCC_LOG_DIR=/path   (system property)  ->  VCC_LOG_DIR env var  ->  /home/Ashutosh/logs
+  scripts/stack.sh exports an absolute VCC_LOG_DIR so the location does not depend on cwd.
+
+  `logging.level.*` entries in application.properties still apply — Spring Boot sets those
+  on the Log4j2 context after this file is loaded.
+-->
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_DIR">${sys:VCC_LOG_DIR:-${env:VCC_LOG_DIR:-/home/Ashutosh/logs}}</Property>
+        <Property name="SVC">vcc-action-tool</Property>
+        <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %5p %pid --- [%t] %-40.40c{1.} : %m%n%xwEx</Property>
+    </Properties>
+
+    <Appenders>
+        <!-- Console stays on: scripts/stack.sh captures it to .run/<svc>.log, which catches
+             JVM-level failures (port already bound, OOM) that occur before or outside Log4j2. -->
+        <Console name="Console" target="SYSTEM_OUT" follow="true">
+            <PatternLayout pattern="${PATTERN}"/>
+        </Console>
+
+        <!-- Full application log: rolls daily or at 20 MB, keeps 14 days / 500 MB max. -->
+        <RollingFile name="File"
+                     fileName="${LOG_DIR}/${SVC}.log"
+                     filePattern="${LOG_DIR}/archive/${SVC}-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="20 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="20">
+                <Delete basePath="${LOG_DIR}/archive" maxDepth="1">
+                    <IfFileName glob="${SVC}-*.log.gz"/>
+                    <IfAny>
+                        <IfLastModified age="14d"/>
+                        <IfAccumulatedFileSize exceeds="500 MB"/>
+                    </IfAny>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <!-- WARN+ only. Small, greppable, and long-retained (30d) for incident review. -->
+        <RollingFile name="ErrorFile"
+                     fileName="${LOG_DIR}/${SVC}-error.log"
+                     filePattern="${LOG_DIR}/archive/${SVC}-error-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}"/>
+            <ThresholdFilter level="WARN" onMatch="ACCEPT" onMismatch="DENY"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="10">
+                <Delete basePath="${LOG_DIR}/archive" maxDepth="1">
+                    <IfFileName glob="${SVC}-error-*.log.gz"/>
+                    <IfLastModified age="30d"/>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+    </Appenders>
+
+    <Loggers>
+        <Logger name="org.apache.catalina.startup.DigesterFactory" level="ERROR"/>
+        <Logger name="org.apache.catalina.util.LifecycleBase" level="ERROR"/>
+        <Logger name="org.apache.coyote.http11.Http11NioProtocol" level="WARN"/>
+        <Logger name="org.apache.tomcat.util.net.NioSelectorPool" level="WARN"/>
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+            <AppenderRef ref="ErrorFile"/>
+        </Root>
+    </Loggers>
+</Configuration>

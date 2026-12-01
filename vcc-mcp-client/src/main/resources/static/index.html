@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>VCC Information Agent</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'Segoe UI',sans-serif;background:#0a0d14;color:#e2e8f0;height:100vh;display:flex;flex-direction:column;overflow:hidden;}
+
+    .header{background:#12151f;border-bottom:1px solid #1e2538;padding:12px 20px;display:flex;align-items:center;gap:12px;flex-shrink:0;}
+    .header-icon{width:38px;height:38px;background:linear-gradient(135deg,#4f8ef7,#a855f7);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .header h1{font-size:16px;font-weight:700;color:#fff;}
+    .header p{font-size:11px;color:#64748b;margin-top:1px;}
+    .status{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11px;color:#22c55e;}
+    .dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;}
+    @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.4;}}
+
+    .tabs{background:#12151f;border-bottom:1px solid #1e2538;display:flex;flex-shrink:0;}
+    .tab{padding:10px 20px;font-size:12px;font-weight:600;cursor:pointer;border-bottom:2px solid transparent;color:#64748b;transition:all .2s;}
+    .tab.active{color:#4f8ef7;border-bottom-color:#4f8ef7;}
+    .tab:hover{color:#e2e8f0;}
+
+    .main{display:flex;flex:1;overflow:hidden;}
+
+    .sidebar{width:220px;background:#12151f;border-right:1px solid #1e2538;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto;}
+    .sidebar-section{padding:12px;}
+    .sidebar-title{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:#475569;margin-bottom:8px;font-weight:700;}
+    .qbtn{width:100%;background:#1a1d2e;border:1px solid #1e2538;border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;font-size:11px;color:#94a3b8;margin-bottom:5px;transition:all .2s;line-height:1.4;}
+    .qbtn:hover{background:#1e2538;color:#e2e8f0;}
+    .qbtn.blue:hover{border-color:#4f8ef7;}
+    .qbtn.green:hover{border-color:#22c55e;}
+    .qbtn.amber:hover{border-color:#f59e0b;}
+    .qbtn.red:hover{border-color:#f87171;}
+    .qbtn.purple:hover{border-color:#a855f7;}
+    .qbtn .qi{display:block;font-size:14px;margin-bottom:3px;}
+
+    .page{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+    .page.hidden{display:none;}
+
+    .messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;}
+    .messages::-webkit-scrollbar{width:5px;}
+    .messages::-webkit-scrollbar-thumb{background:#1e2538;border-radius:3px;}
+
+    .welcome{text-align:center;padding:40px 20px;color:#475569;}
+    .welcome .wi{font-size:44px;margin-bottom:12px;}
+    .welcome h2{font-size:20px;color:#94a3b8;margin-bottom:6px;}
+    .welcome p{font-size:12px;line-height:1.6;}
+
+    .msg{display:flex;gap:10px;max-width:820px;animation:fadeIn .3s ease;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+    .msg.user{align-self:flex-end;flex-direction:row-reverse;}
+    .avatar{width:30px;height:30px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;margin-top:2px;}
+    .avatar.u{background:linear-gradient(135deg,#4f8ef7,#a855f7);}
+    .avatar.a{background:#1a1d2e;border:1px solid #1e2538;}
+    .bubble{padding:10px 14px;border-radius:10px;font-size:13px;line-height:1.6;max-width:680px;}
+    .msg.user .bubble{background:linear-gradient(135deg,#4f8ef7,#6366f1);color:#fff;border-bottom-right-radius:3px;}
+    .msg.agent .bubble{background:#151823;border:1px solid #1e2538;color:#d1d5db;border-bottom-left-radius:3px;white-space:pre-wrap;}
+
+    .typing{display:flex;align-items:center;gap:4px;padding:12px 14px;}
+    .typing span{width:6px;height:6px;border-radius:50%;background:#4f8ef7;animation:bounce 1.2s infinite ease-in-out;}
+    .typing span:nth-child(2){animation-delay:.2s;}
+    .typing span:nth-child(3){animation-delay:.4s;}
+    @keyframes bounce{0%,80%,100%{transform:scale(.7);opacity:.4;}40%{transform:scale(1);opacity:1;}}
+
+    .inputbar{background:#12151f;border-top:1px solid #1e2538;padding:12px 16px;flex-shrink:0;}
+    .inputwrap{display:flex;gap:8px;align-items:flex-end;background:#1a1d2e;border:1px solid #1e2538;border-radius:10px;padding:8px 12px;transition:border-color .2s;}
+    .inputwrap:focus-within{border-color:#4f8ef7;}
+    #qinput{flex:1;background:transparent;border:none;outline:none;color:#e2e8f0;font-size:13px;resize:none;max-height:100px;min-height:22px;line-height:1.5;font-family:inherit;}
+    #qinput::placeholder{color:#374151;}
+    .sendbtn{width:32px;height:32px;background:linear-gradient(135deg,#4f8ef7,#6366f1);border:none;border-radius:7px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:opacity .2s;}
+    .sendbtn:hover{opacity:.85;}
+    .sendbtn:disabled{opacity:.4;cursor:not-allowed;}
+    .hint{font-size:10px;color:#374151;margin-top:6px;text-align:center;}
+
+    /* Upload page */
+    .upload-page{flex:1;padding:28px;overflow-y:auto;}
+    .upload-page h2{font-size:16px;font-weight:700;margin-bottom:6px;color:#f59e0b;}
+    .upload-page > p{font-size:12px;color:#64748b;margin-bottom:24px;line-height:1.6;}
+
+    .dropzone{border:2px dashed #1e2538;border-radius:14px;padding:40px;text-align:center;cursor:pointer;transition:all .2s;margin-bottom:16px;}
+    .dropzone:hover,.dropzone.drag{border-color:#f59e0b;background:#1a1200;}
+    .dropzone .dz-icon{font-size:40px;margin-bottom:10px;}
+    .dropzone p{font-size:13px;color:#64748b;}
+    .dropzone span{font-size:11px;color:#f59e0b;display:block;margin-top:4px;}
+    #fileInput{display:none;}
+
+    .upload-btn{background:linear-gradient(135deg,#f59e0b,#d97706);border:none;border-radius:8px;padding:10px 24px;color:#000;font-weight:700;font-size:13px;cursor:pointer;transition:opacity .2s;}
+    .upload-btn:hover{opacity:.85;}
+    .upload-btn:disabled{opacity:.4;cursor:not-allowed;}
+
+    .upload-status{margin-top:14px;padding:12px 16px;border-radius:8px;font-size:12px;display:none;}
+    .upload-status.success{background:#0a1a0a;border:1px solid #22c55e;color:#4ade80;}
+    .upload-status.error{background:#1a0a0a;border:1px solid #f87171;color:#f87171;}
+    .upload-status.loading{background:#1a1200;border:1px solid #f59e0b;color:#fcd34d;}
+
+    .docs-list{margin-top:28px;}
+    .docs-list h3{font-size:11px;font-weight:700;color:#64748b;margin-bottom:12px;text-transform:uppercase;letter-spacing:.8px;}
+    .doc-item{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#151823;border:1px solid #1e2538;border-radius:8px;margin-bottom:8px;font-size:12px;}
+    .doc-name{color:#e2e8f0;font-weight:600;flex:1;}
+    .doc-badge{background:#f59e0b22;color:#f59e0b;border:1px solid #f59e0b44;font-size:9px;font-weight:700;padding:2px 7px;border-radius:8px;}
+    .refresh-btn{background:#1a1d2e;border:1px solid #1e2538;border-radius:7px;padding:5px 12px;color:#64748b;font-size:10px;cursor:pointer;margin-left:8px;}
+    .refresh-btn:hover{border-color:#4f8ef7;color:#e2e8f0;}
+    #selectedFile{font-size:11px;color:#f59e0b;margin-bottom:12px;display:none;}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-icon">🤖</div>
+  <div>
+    <h1>VCC Information Agent</h1>
+    <p>LLaMA 3.1 · MCP · MySQL · RAG</p>
+  </div>
+  <div class="status"><div class="dot"></div>Online · port 8083</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('chat')">💬 Chat</div>
+  <div class="tab" onclick="switchTab('upload')">📄 Upload PDF</div>
+</div>
+
+<div class="main">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">📊 Subscribers</div>
+      <button class="qbtn blue" onclick="ask('How many total subscribers are there?')"><span class="qi">👥</span>Total count</button>
+      <button class="qbtn green" onclick="ask('How many active subscribers?')"><span class="qi">✅</span>Active count</button>
+      <button class="qbtn red" onclick="ask('How many inactive subscribers?')"><span class="qi">❌</span>Inactive count</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">📋 By Service</div>
+      <button class="qbtn" onclick="ask('Total subscribers for voicemail?')"><span class="qi">📞</span>Voicemail</button>
+      <button class="qbtn" onclick="ask('Total subscribers for voicenote?')"><span class="qi">🎙️</span>Voicenote</button>
+      <button class="qbtn" onclick="ask('Total subscribers for MCA?')"><span class="qi">📨</span>MCA</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">🔍 Number Lookup</div>
+      <button class="qbtn blue" onclick="promptMsisdn('service')"><span class="qi">📡</span>Service for number</button>
+      <button class="qbtn blue" onclick="promptMsisdn('status')"><span class="qi">🔎</span>Subscription status</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">⚡ Actions</div>
+      <button class="qbtn green" onclick="promptSubscribe()"><span class="qi">➕</span>Subscribe number</button>
+      <button class="qbtn red" onclick="promptUnsubscribe()"><span class="qi">➖</span>Unsubscribe number</button>
+      <button class="qbtn amber" onclick="promptChangePlan()"><span class="qi">🔄</span>Change plan</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">📚 RAG / Docs</div>
+      <button class="qbtn purple" onclick="ask('Search VCC documents about voicemail')"><span class="qi">🔍</span>Search docs</button>
+      <button class="qbtn purple" onclick="ask('What does VCC policy say about MCA?')"><span class="qi">📜</span>VCC policy</button>
+      <button class="qbtn purple" onclick="ask('List all uploaded VCC documents')"><span class="qi">📂</span>List documents</button>
+    </div>
+
+    <div class="sidebar-section">
+      <div class="sidebar-title">📋 Rate Plans</div>
+      <button class="qbtn" onclick="ask('List all rate plans')"><span class="qi">📊</span>All plans</button>
+      <button class="qbtn" onclick="ask('Plan details for service type 0010')"><span class="qi">📋</span>Plan 0010</button>
+      <button class="qbtn" onclick="ask('Plan details for service type 0001')"><span class="qi">📋</span>Plan 0001</button>
+    </div>
+
+  </div>
+
+  <!-- CHAT PAGE -->
+  <div class="page" id="chatPage">
+    <div class="messages" id="msgs">
+      <div class="welcome" id="welcome">
+        <div class="wi">💬</div>
+        <h2>Ask anything about VCC</h2>
+        <p>Subscriber data · Service info · Subscribe / Unsubscribe · PDF document search<br>Use the sidebar buttons or type your question below</p>
+      </div>
+    </div>
+    <div class="inputbar">
+      <div class="inputwrap">
+        <textarea id="qinput" rows="1" placeholder="Ask a question…" onkeydown="onKey(event)" oninput="resize(this)"></textarea>
+        <button class="sendbtn" id="sendBtn" onclick="submit()">
+          <svg width="16" height="16" fill="white" viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+        </button>
+      </div>
+      <div class="hint">Enter to send · Shift+Enter for new line</div>
+    </div>
+  </div>
+
+  <!-- UPLOAD PAGE -->
+  <div class="page hidden" id="uploadPage">
+    <div class="upload-page">
+      <h2>📄 Upload VCC PDF Documents</h2>
+      <p>Upload PDF files to the VCC RAG knowledge base. After upload, ask questions about the document content in the Chat tab using RAG search. PDFs are indexed automatically.</p>
+
+      <div class="dropzone" id="dropzone"
+           onclick="document.getElementById('fileInput').click()"
+           ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')"
+           ondrop="onDrop(event)">
+        <div class="dz-icon">📄</div>
+        <p>Click to select a PDF or drag &amp; drop here</p>
+        <span>Only PDF files · Indexed automatically via RAG pipeline</span>
+      </div>
+
+      <input type="file" id="fileInput" accept=".pdf" onchange="onFileSelect(event)"/>
+      <div id="selectedFile"></div>
+
+      <button class="upload-btn" id="uploadBtn" onclick="uploadPdf()" disabled>Upload &amp; Index PDF</button>
+      <div class="upload-status" id="uploadStatus"></div>
+
+      <div class="docs-list">
+        <h3>Indexed Documents <button class="refresh-btn" onclick="loadDocs()">↻ Refresh</button></h3>
+        <div id="docsList"><div style="font-size:12px;color:#475569;">Loading...</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  const msgs    = document.getElementById('msgs');
+  const input   = document.getElementById('qinput');
+  const sendBtn = document.getElementById('sendBtn');
+  const RAG_SVR = ''; // empty = same server (8083 proxies to vcc-rag-tool:8092, no CORS)
+
+  function switchTab(t){
+    document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('active',(t==='chat'&&i===0)||(t==='upload'&&i===1)));
+    document.getElementById('chatPage').classList.toggle('hidden',t!=='chat');
+    document.getElementById('uploadPage').classList.toggle('hidden',t!=='upload');
+    if(t==='upload') loadDocs();
+  }
+
+  function resize(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+  function onKey(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit();}}
+  function esc(t){return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');}
+  function removeWelcome(){const w=document.getElementById('welcome');if(w)w.remove();}
+
+  function addMsg(role,text){
+    removeWelcome();
+    const d=document.createElement('div');
+    d.className='msg '+role;
+    d.innerHTML=(role==='user'?'<div class="avatar u">👤</div>':'<div class="avatar a">🤖</div>')
+      +'<div class="bubble">'+esc(text)+'</div>';
+    msgs.appendChild(d);
+    msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  function addTyping(){
+    removeWelcome();
+    const d=document.createElement('div');
+    d.className='msg agent';d.id='typing';
+    d.innerHTML='<div class="avatar a">🤖</div><div class="bubble"><div class="typing"><span></span><span></span><span></span></div></div>';
+    msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+  }
+
+  function removeTyping(){const t=document.getElementById('typing');if(t)t.remove();}
+  function setLoading(v){sendBtn.disabled=v;input.disabled=v;}
+
+  async function ask(q){input.value=q;await submit();}
+
+  async function submit(){
+    const q=input.value.trim();if(!q)return;
+    addMsg('user',q);
+    input.value='';input.style.height='auto';
+    setLoading(true);addTyping();
+    try{
+      const r=await fetch('/agent/ask?q='+encodeURIComponent(q));
+      removeTyping();
+      if(!r.ok){addMsg('agent','Error '+r.status+': Could not get response.');}
+      else{const d=await r.json();addMsg('agent',d.answer||'No answer.');}
+    }catch(e){
+      removeTyping();
+      addMsg('agent','Cannot connect. Make sure vcc-mcp-client is running on port 8083.');
+    }
+    setLoading(false);input.focus();
+  }
+
+  function promptMsisdn(type){
+    const m=prompt('Enter MSISDN (phone number):');
+    if(!m||!m.trim())return;
+    if(type==='service') ask('Which service is active for number '+m.trim()+'?');
+    else ask('Check subscription status for number '+m.trim());
+  }
+
+  function promptSubscribe(){
+    const m=prompt('Enter MSISDN to subscribe:');if(!m||!m.trim())return;
+    const s=prompt('Enter service type (voicemail / voicenote / mca):');if(!s||!s.trim())return;
+    ask('Subscribe number '+m.trim()+' to '+s.trim()+' service');
+  }
+
+  function promptUnsubscribe(){
+    const m=prompt('Enter MSISDN to unsubscribe:');if(!m||!m.trim())return;
+    const s=prompt('Enter service type (voicemail / voicenote / mca):');if(!s||!s.trim())return;
+    ask('Unsubscribe number '+m.trim()+' from '+s.trim()+' service');
+  }
+
+  function promptChangePlan(){
+    const m=prompt('Enter MSISDN:');if(!m||!m.trim())return;
+    const p=prompt('Enter new Plan ID (e.g. 23, 25, 26):');if(!p||!p.trim())return;
+    ask('Change plan for number '+m.trim()+' to plan ID '+p.trim());
+  }
+
+  // PDF Upload
+  let selFile=null;
+  function onFileSelect(e){selFile=e.target.files[0];showSel();}
+  function onDrop(e){e.preventDefault();document.getElementById('dropzone').classList.remove('drag');selFile=e.dataTransfer.files[0];showSel();}
+  function showSel(){
+    if(!selFile)return;
+    const sf=document.getElementById('selectedFile');
+    sf.style.display='block';sf.textContent='Selected: '+selFile.name+' ('+Math.round(selFile.size/1024)+' KB)';
+    document.getElementById('uploadBtn').disabled=false;
+  }
+
+  async function uploadPdf(){
+    if(!selFile)return;
+    const st=document.getElementById('uploadStatus');
+    st.style.display='block';st.className='upload-status loading';
+    st.textContent='Uploading "'+selFile.name+'"... indexing into vector store...';
+    document.getElementById('uploadBtn').disabled=true;
+    const fd=new FormData();fd.append('file',selFile);
+    try{
+      const r=await fetch(RAG_SVR+'/rag/upload',{method:'POST',body:fd});
+      const d=await r.json();
+      if(r.ok&&d.status==='success'){
+        st.className='upload-status success';st.textContent='✅ '+d.message;
+        selFile=null;document.getElementById('fileInput').value='';
+        document.getElementById('selectedFile').style.display='none';
+        document.getElementById('uploadBtn').disabled=true;
+        loadDocs();
+      }else{
+        st.className='upload-status error';st.textContent='❌ '+(d.message||'Upload failed');
+        document.getElementById('uploadBtn').disabled=false;
+      }
+    }catch(e){
+      st.className='upload-status error';
+      st.textContent='❌ Cannot reach RAG Tool at '+RAG_SVR+'. Make sure vcc-rag-tool is running on port 8092.';
+      document.getElementById('uploadBtn').disabled=false;
+    }
+  }
+
+  async function loadDocs(){
+    const list=document.getElementById('docsList');
+    list.innerHTML='<div style="font-size:12px;color:#475569;">Loading...</div>';
+    try{
+      const r=await fetch(RAG_SVR+'/rag/documents');
+      const d=await r.json();
+      const text=d.documents||'';
+      const lines=text.split('\n').filter(l=>l.trim().startsWith('-'));
+      if(!lines.length){
+        list.innerHTML='<div style="font-size:12px;color:#475569;padding:8px 0;">No PDFs uploaded yet. Upload a PDF above to get started.</div>';
+        return;
+      }
+      list.innerHTML=lines.map(l=>'<div class="doc-item"><span style="font-size:18px;">📄</span><span class="doc-name">'+esc(l.replace('-','').trim())+'</span><span class="doc-badge">Indexed</span></div>').join('');
+    }catch(e){
+      list.innerHTML='<div style="font-size:12px;color:#f87171;">Cannot reach vcc-rag-tool at '+RAG_SVR+'</div>';
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Secrets / local env
+.env.mail
+.env
+*.env
+vcc-mcp-client/site-databases.conf
+
+# Build artifacts
+target/
+dist/
+build/
+*.class
+
+# Node
+node_modules/
+.output/
+
+# Large local-only downloads/backups (installers, snapshots) — not source, never committed
+*.tar
+*.tar.gz
+*.tar.xz
+*.tgz
+telemune-agentic@*
+
+# Logs / runtime
+logs/
+.run/
+*.log
+
+# IDE / editor
+.vscode/
+.idea/
+.classpath
+.factorypath
+.project
+.settings/
+
+# Claude Code session data
+.claude/

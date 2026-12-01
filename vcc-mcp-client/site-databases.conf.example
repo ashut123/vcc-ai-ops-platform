@@ -1,0 +1,7 @@
+# Per-site dashboard database registry — "site|jdbcUrl|username|password" rows, one pooled
+# JdbcTemplate per site (see SiteDataSourceRegistry.java). Copy this file to
+# site-databases.conf (gitignored — real credentials never go into version control) and fill
+# in real values.
+expresso|jdbc:mysql://HOST:3306/DB?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC|USERNAME|PASSWORD
+qcellsl|jdbc:mysql://HOST:3306/DB?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC|USERNAME|PASSWORD
+qcellgambia|jdbc:mysql://HOST:3306/DB?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC|USERNAME|PASSWORD

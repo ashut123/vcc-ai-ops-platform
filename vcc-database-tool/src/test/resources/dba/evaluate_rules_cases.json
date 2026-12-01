@@ -1,0 +1,1380 @@
+[
+  {
+    "name": "repl_stopped_clean_start",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "No",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "LOW",
+        "severity": "HIGH",
+        "subject": "default",
+        "suggested_command": {
+          "command_type": "REPLICATION_START",
+          "params": {
+            "channel": "default"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_skippable_budget_ok",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_skip_ok",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1062,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": 5,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "ch_skip_ok",
+        "suggested_command": {
+          "command_type": "REPLICATION_SKIP_ONE",
+          "params": {
+            "channel": "ch_skip_ok",
+            "expect_errno": "1062"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_skippable_budget_exhausted",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_skip_exhausted",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1062,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": 0,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "ch_skip_exhausted",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "ch_skip_exhausted"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_structural",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1146,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "default",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "default"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_unknown_errno",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 424242,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "default",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "default"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_repairable_readonly_parses",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_repair_ok",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1194,
+          "last_error": "Table 'vcc.vcc_callback' is marked as crashed"
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": 3,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "LOW",
+        "severity": "HIGH",
+        "subject": "ch_repair_ok",
+        "suggested_command": {
+          "command_type": "REPAIR_AND_RESUME_REPLICATION",
+          "params": {
+            "channel": "ch_repair_ok",
+            "schema": "vcc",
+            "table": "vcc_callback",
+            "expect_errno": "1194"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_repairable_writer",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_repair_writer",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1194,
+          "last_error": "Table 'vcc.vcc_callback' is marked as crashed"
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": 3,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "MEDIUM",
+        "severity": "HIGH",
+        "subject": "ch_repair_writer",
+        "suggested_command": {
+          "command_type": "REPAIR_AND_RESUME_REPLICATION",
+          "params": {
+            "channel": "ch_repair_writer",
+            "schema": "vcc",
+            "table": "vcc_callback",
+            "expect_errno": "1194"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_repairable_unparseable",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1194,
+          "last_error": "generic crash, no table named"
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "default",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "default"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_repairable_budget_exhausted",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-y",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_repair_exhausted",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1194,
+          "last_error": "Table 'vcc.vcc_callback' is marked as crashed"
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": 0,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "ch_repair_exhausted",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "ch_repair_exhausted"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_binlog_purged_rebuildable",
+    "payload": {
+      "agent_id": "replica-rebuildable",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_1236",
+          "slave_io_running": "No",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": 1236,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "replica-rebuildable",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "ch_1236",
+        "suggested_command": {
+          "command_type": "REBUILD_REPLICA",
+          "params": {
+            "channel": "ch_1236"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_stopped_binlog_purged_not_rebuildable",
+    "payload": {
+      "agent_id": "replica-not-rebuildable",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch_1236b",
+          "slave_io_running": "No",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": 1236,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "someone-else",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_STOPPED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "ch_1236b",
+        "suggested_command": {
+          "command_type": "REPLICATION_STATUS",
+          "params": {
+            "channel": "ch_1236b"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_lag_over_threshold",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 200,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPL_LAG",
+        "risk": "MEDIUM",
+        "severity": "MEDIUM",
+        "subject": "default",
+        "suggested_command": {
+          "command_type": "COLLECT_THREAD_DUMP",
+          "params": {
+            "reason": "replication_lag"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "repl_lag_under_threshold_no_anomaly",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 50,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": []
+  },
+  {
+    "name": "threads_high",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 81,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "THREADS_HIGH",
+        "risk": "MEDIUM",
+        "severity": "MEDIUM",
+        "subject": null,
+        "suggested_command": {
+          "command_type": "COLLECT_THREAD_DUMP",
+          "params": {
+            "reason": "thread_saturation"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "threads_not_high_no_anomaly",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 10,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": []
+  },
+  {
+    "name": "table_locked_idle_blocker",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [
+          {
+            "id": "42",
+            "time": 30,
+            "state": "Waiting for lock",
+            "info": null
+          }
+        ],
+        "long_transactions": [
+          {
+            "thread_id": "7",
+            "age_seconds": 500,
+            "idle": true
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_LOCKED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": "7",
+        "suggested_command": {
+          "command_type": "KILL_CONNECTION",
+          "params": {
+            "thread_id": "7"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "table_locked_no_clear_blocker",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [
+          {
+            "id": "42",
+            "time": 30,
+            "state": "Waiting for lock",
+            "info": null
+          }
+        ],
+        "long_transactions": [
+          {
+            "thread_id": "7",
+            "age_seconds": 500,
+            "idle": false
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_LOCKED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": null,
+        "suggested_command": {
+          "command_type": "COLLECT_THREAD_DUMP",
+          "params": {
+            "reason": "table_lock_no_clear_blocker"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "table_corrupt",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [
+        {
+          "schema_name": "vcc",
+          "table_name": "vcc_callback",
+          "engine": "MyISAM",
+          "data_length": 1000,
+          "data_free": 0,
+          "corrupt": true,
+          "check_msg": "marked as crashed"
+        }
+      ],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_CORRUPT",
+        "risk": "LOW",
+        "severity": "HIGH",
+        "subject": "vcc.vcc_callback",
+        "suggested_command": {
+          "command_type": "REPAIR_TABLE",
+          "params": {
+            "schema": "vcc",
+            "table": "vcc_callback"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "table_bloat_innodb",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [
+        {
+          "schema_name": "vcc",
+          "table_name": "big_innodb",
+          "engine": "InnoDB",
+          "data_length": 209715200,
+          "data_free": 104857600,
+          "corrupt": false,
+          "check_msg": null
+        }
+      ],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_BLOAT",
+        "risk": "HIGH",
+        "severity": "LOW",
+        "subject": "vcc.big_innodb",
+        "suggested_command": {
+          "command_type": "ONLINE_SCHEMA_NOOP",
+          "params": {
+            "schema": "vcc",
+            "table": "big_innodb"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "table_bloat_myisam",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [
+        {
+          "schema_name": "vcc",
+          "table_name": "big_myisam",
+          "engine": "MyISAM",
+          "data_length": 209715200,
+          "data_free": 104857600,
+          "corrupt": false,
+          "check_msg": null
+        }
+      ],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_BLOAT",
+        "risk": "LOW",
+        "severity": "LOW",
+        "subject": "vcc.big_myisam",
+        "suggested_command": {
+          "command_type": "OPTIMIZE_TABLE",
+          "params": {
+            "schema": "vcc",
+            "table": "big_myisam"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "table_bloat_other_engine",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [
+        {
+          "schema_name": "vcc",
+          "table_name": "big_other",
+          "engine": "ARCHIVE",
+          "data_length": 209715200,
+          "data_free": 104857600,
+          "corrupt": false,
+          "check_msg": null
+        }
+      ],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TABLE_BLOAT",
+        "risk": "MEDIUM",
+        "severity": "LOW",
+        "subject": "vcc.big_other",
+        "suggested_command": null
+      }
+    ]
+  },
+  {
+    "name": "table_bloat_too_small_no_anomaly",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [
+        {
+          "schema_name": "vcc",
+          "table_name": "tiny",
+          "engine": "InnoDB",
+          "data_length": 1000,
+          "data_free": 900,
+          "corrupt": false,
+          "check_msg": null
+        }
+      ],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": []
+  },
+  {
+    "name": "telemetry_blind",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": [
+        "replication: access denied"
+      ]
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "TELEMETRY_BLIND",
+        "risk": "MEDIUM",
+        "severity": "HIGH",
+        "subject": "replication",
+        "suggested_command": {
+          "command_type": "COLLECT_THREAD_DUMP",
+          "params": {
+            "reason": "telemetry_unavailable"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "replica_not_configured_no_schemas",
+    "payload": {
+      "agent_id": "needs-replica",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "needs-replica",
+    "provision_schemas": "",
+    "expected_anomalies": [
+      {
+        "code": "REPLICA_NOT_CONFIGURED",
+        "risk": "HIGH",
+        "severity": "HIGH",
+        "subject": null,
+        "suggested_command": null
+      }
+    ]
+  },
+  {
+    "name": "replica_not_configured_with_schemas",
+    "payload": {
+      "agent_id": "needs-replica2",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "needs-replica2",
+    "provision_schemas": "vcc,other",
+    "expected_anomalies": [
+      {
+        "code": "REPLICA_NOT_CONFIGURED",
+        "risk": "HIGH",
+        "severity": "MEDIUM",
+        "subject": "needs-replica2",
+        "suggested_command": {
+          "command_type": "PROVISION_REPLICA",
+          "params": {
+            "schemas": "vcc,other"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "name": "no_replication_not_rebuildable_no_anomaly",
+    "payload": {
+      "agent_id": "standalone",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "skip_budget_remaining": null,
+    "repair_budget_remaining": null,
+    "rebuildable_agents": "someone-else",
+    "provision_schemas": "",
+    "expected_anomalies": []
+  }
+]

@@ -1,0 +1,21 @@
+server:
+  port: 8093
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/vcc?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+    username: vcc
+    password: vcc
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  ai:
+    mcp:
+      server:
+        name: vcc-action-tool
+        version: 1.0.0
+        type: SYNC
+        protocol: SSE
+
+logging:
+  level:
+    com.telemune.tool.action: DEBUG

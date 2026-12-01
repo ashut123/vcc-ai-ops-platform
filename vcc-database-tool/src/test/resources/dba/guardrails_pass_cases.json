@@ -1,0 +1,1123 @@
+[
+  {
+    "name": "splitbrain_blocks_write_on_readonly",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "OPTIMIZE_TABLE",
+      "params": {
+        "schema": "vcc",
+        "table": "t"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "target node is read_only; refusing write (split-brain guard)"
+  },
+  {
+    "name": "splitbrain_allows_write_on_writer",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "OPTIMIZE_TABLE",
+      "params": {
+        "schema": "vcc",
+        "table": "t"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "lag_guardrail_blocks_generic_op",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 20,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PT_ARCHIVER",
+      "params": {
+        "schema": "vcc",
+        "table": "t",
+        "where": "1=1"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "Seconds_Behind_Master 20s > 10s; aborting"
+  },
+  {
+    "name": "lag_guardrail_exempts_replication_command",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 20,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_START",
+      "params": {
+        "channel": "default"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "lag_guardrail_exempts_read_only_diagnostic",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 20,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "CHECK_TABLE",
+      "params": {
+        "schema": "vcc",
+        "table": "t"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "unhealthy_replication_blocks_generic_op",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": false,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "No",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PT_ARCHIVER",
+      "params": {
+        "schema": "vcc",
+        "table": "t",
+        "where": "1=1"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "replication not healthy; aborting background operation"
+  },
+  {
+    "name": "skip_blocked_no_operator_auto_disabled",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch1",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1062,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_SKIP_ONE",
+      "params": {
+        "channel": "ch1",
+        "expect_errno": "1062"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "AUTO_SKIP_REPLICATION_ERRORS is disabled; refusing to skip without an operator"
+  },
+  {
+    "name": "skip_blocked_not_skippable_disposition",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch2",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1146,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_SKIP_ONE",
+      "params": {
+        "channel": "ch2",
+        "expect_errno": "1146"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "refusing to skip errno 1146: table does not exist on this replica - schema is out of sync. Skipping would discard data without recovering the channel."
+  },
+  {
+    "name": "skip_blocked_errno_changed",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch3",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1032,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_SKIP_ONE",
+      "params": {
+        "channel": "ch3",
+        "expect_errno": "1062"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "errno changed since proposal (1062 -> 1032); re-evaluating rather than skipping"
+  },
+  {
+    "name": "skip_blocked_budget_exhausted",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-skip-guard",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch4",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1062,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_SKIP_ONE",
+      "params": {
+        "channel": "ch4",
+        "expect_errno": "1062"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": "ch4",
+    "skip_budget_remaining_after": 0,
+    "expected_pass": false,
+    "expected_reason": "skip budget exhausted (5/hour) on 'ch4'; this is structural, not transient"
+  },
+  {
+    "name": "skip_passes",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "ch5",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "No",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": 1062,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REPLICATION_SKIP_ONE",
+      "params": {
+        "channel": "ch5",
+        "expect_errno": "1062"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "provision_blocked_not_rebuildable",
+    "payload": {
+      "agent_id": "node1",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PROVISION_REPLICA",
+      "params": {
+        "schemas": "vcc"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "someone-else",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "node1 is not in REBUILDABLE_AGENTS; refusing to provision a node that was not explicitly nominated"
+  },
+  {
+    "name": "provision_blocked_already_has_replication",
+    "payload": {
+      "agent_id": "node2",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PROVISION_REPLICA",
+      "params": {
+        "schemas": "vcc"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "node2",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "node already has a replication channel; refusing to provision over an existing replica"
+  },
+  {
+    "name": "provision_passes",
+    "payload": {
+      "agent_id": "node3",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PROVISION_REPLICA",
+      "params": {
+        "schemas": "vcc"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "node3",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "rebuild_blocked_no_operator",
+    "payload": {
+      "agent_id": "node4",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "No",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": 1236,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REBUILD_REPLICA",
+      "params": {
+        "channel": "default"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "node4",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "REBUILD_REPLICA overwrites data and always needs an operator unless vcc.dba.auto-rebuild-replica is enabled"
+  },
+  {
+    "name": "rebuild_blocked_not_rebuildable",
+    "payload": {
+      "agent_id": "node5",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "No",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": 1236,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REBUILD_REPLICA",
+      "params": {
+        "channel": "default"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "someone-else",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "node5 is not in REBUILDABLE_AGENTS; refusing to overwrite a node that was not explicitly nominated"
+  },
+  {
+    "name": "rebuild_blocked_condition_cleared",
+    "payload": {
+      "agent_id": "node6",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "Yes",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": null,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REBUILD_REPLICA",
+      "params": {
+        "channel": "default"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "node6",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "replica is no longer failing with IO errno 1236; refusing to overwrite its data"
+  },
+  {
+    "name": "rebuild_passes",
+    "payload": {
+      "agent_id": "node7",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [
+        {
+          "channel": "default",
+          "slave_io_running": "No",
+          "slave_sql_running": "Yes",
+          "seconds_behind_master": 0,
+          "last_io_errno": 1236,
+          "last_sql_errno": null,
+          "last_error": null
+        }
+      ],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "REBUILD_REPLICA",
+      "params": {
+        "channel": "default"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "node7",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "kill_blocked_no_operator_auto_disabled",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": [
+          {
+            "thread_id": "99",
+            "age_seconds": 100,
+            "idle": true
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "KILL_CONNECTION",
+      "params": {
+        "thread_id": "99"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "AUTO_KILL_BLOCKING_SESSIONS is disabled; refusing to end a session without an operator"
+  },
+  {
+    "name": "kill_blocked_thread_not_idle_anymore",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": [
+          {
+            "thread_id": "99",
+            "age_seconds": 100,
+            "idle": false
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "KILL_CONNECTION",
+      "params": {
+        "thread_id": "99"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "thread 99 is no longer an idle blocking transaction; re-evaluating rather than killing a session that may now be doing work"
+  },
+  {
+    "name": "kill_passes",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 0,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": [
+          {
+            "thread_id": "99",
+            "age_seconds": 100,
+            "idle": true
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "KILL_CONNECTION",
+      "params": {
+        "thread_id": "99"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  },
+  {
+    "name": "threads_guardrail_blocks_generic_op",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 31,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": []
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "PT_ARCHIVER",
+      "params": {
+        "schema": "vcc",
+        "table": "t",
+        "where": "1=1"
+      }
+    },
+    "operator": null,
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": false,
+    "expected_reason": "target node is read_only; refusing write (split-brain guard)"
+  },
+  {
+    "name": "threads_guardrail_exempts_kill_connection",
+    "payload": {
+      "agent_id": "agent-x",
+      "site_id": "site-x",
+      "node_role": "master-a",
+      "read_only": true,
+      "collected_at": "2026-01-01T00:00:00Z",
+      "replication": [],
+      "global_status": {
+        "threads_running": 31,
+        "threads_connected": 0,
+        "slow_queries": 0,
+        "uptime": 0,
+        "aborted_connects": 0,
+        "questions": 0
+      },
+      "disk": {
+        "total_bytes": null,
+        "free_bytes": null
+      },
+      "locks": {
+        "blocked_waiters": [],
+        "long_transactions": [
+          {
+            "thread_id": "5",
+            "age_seconds": 50,
+            "idle": true
+          }
+        ]
+      },
+      "tables": [],
+      "telemetry_errors": []
+    },
+    "action": {
+      "command_type": "KILL_CONNECTION",
+      "params": {
+        "thread_id": "5"
+      }
+    },
+    "operator": "alice",
+    "rebuildable_agents": "",
+    "skip_budget_channel": null,
+    "skip_budget_remaining_after": null,
+    "expected_pass": true,
+    "expected_reason": "ok"
+  }
+]

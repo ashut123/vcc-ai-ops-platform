@@ -1,0 +1,78 @@
+server:
+  port: 8092
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 50MB
+
+  ai:
+    mcp:
+      server:
+        name: vcc-rag-tool
+        version: 1.0.0
+        type: SYNC
+        protocol: SSE
+
+    # 2026-09-18: switched back to Ollama for embeddings, mirroring vcc-mcp-client's chat-model
+    # switch — same drop-in OpenAI-compatible-endpoint trick, no new dependency. Was on OpenAI
+    # (text-embedding-3-small) before; see the commented block below to switch back.
+    # openai:
+    #   base-url: https://api.openai.com
+    #   api-key: ${OPENAI_API_KEY}
+    #   embedding:
+    #     options:
+    #       model: text-embedding-3-small
+    #
+    # 2026-09-25: moved bge-m3 (and the chat model qwen2.5:14b, see vcc-mcp-client) from the M5
+    # Mac (192.168.1.41) back to 192.168.1.2 — M5 dropped off the network 4 times in one
+    # session (likely sleep/Wi-Fi related), while .2 has been reachable 100% of the time all
+    # session. Trade-off accepted deliberately: .2 has no GPU (Intel iGPU only), so the chat
+    # model will be noticeably slower here than on M5 — but embeddings are cheap even on CPU,
+    # and a slow-but-always-up host beats a fast host that vanishes mid-session.
+    #
+    # Switched again same day to all-minilm (22M params, 384-dim, confirmed via /api/tags to
+    # have real "embedding" capability) — smaller and faster than both bge-m3 (566M) and
+    # nomic-embed-text (137M), so cheapest to run well on this CPU-only host. Yet another
+    # different vector space/dimensionality than either previous model — since the vector
+    # store is in-memory only (see McpConfig's SimpleVectorStore comment), this just means a
+    # fresh re-ingest on next startup, not a migration.
+    openai:
+      base-url: http://192.168.1.2:11434
+      api-key: ollama
+      embedding:
+        options:
+          model: all-minilm:latest
+
+    # 2026-10-01: added after confirming live (QCell-SL, embedding host reached over a VPN
+    # link) that the embedding host is intermittently unreachable for a few seconds at a time
+    # — one curl to it hung the full 8s with zero response, the very next one succeeded in
+    # 127ms. With NO timeout/retry configured at all (the gap this fixes), a single bad moment
+    # on that flaky link meant the whole searchVccDocuments MCP call hung until the CALLER's
+    # (vcc-mcp-client) 20s tool-call budget killed it, surfacing as a generic "couldn't
+    # complete that request" with no retry ever attempted. Budget here is deliberately kept
+    # under that 20s ceiling: worst case is connect-timeout + read-timeout + backoff +
+    # read-timeout ≈ 3s + 8s + 1s + 8s = 20s — right at the edge, but a single extra retry is
+    # usually enough for a few-seconds network blip, which is what was actually observed.
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 200ms
+        max-interval: 1s
+
+  http:
+    clients:
+      connect-timeout: 3s
+      read-timeout: 8s
+
+vcc:
+  rag:
+    # Points at the project's own vcc-docs/ so the source PDF is version-controlled next to
+    # the code that ingests it. Previously pointed at /home/Ashutosh/AiLabs/vcc-rag-tool/
+    # vcc-docs, which is a different, empty directory — a fresh startup ingested nothing.
+    docs-path: /home/Ashutosh/Development/TelemuneAIPortal/vcc-rag-tool/vcc-docs
+
+logging:
+  level:
+    com.telemune.tool.rag: DEBUG

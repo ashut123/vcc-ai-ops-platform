@@ -1,0 +1,82 @@
+[
+  {
+    "errno": null,
+    "expected_disposition": "none",
+    "expected_reason": "threads stopped without a SQL error"
+  },
+  {
+    "errno": 0,
+    "expected_disposition": "none",
+    "expected_reason": "threads stopped without a SQL error"
+  },
+  {
+    "errno": 1062,
+    "expected_disposition": "skippable",
+    "expected_reason": "duplicate key - row already present at the desired state"
+  },
+  {
+    "errno": 1032,
+    "expected_disposition": "skippable",
+    "expected_reason": "row not found - delete/update of an already-absent row"
+  },
+  {
+    "errno": 1146,
+    "expected_disposition": "structural",
+    "expected_reason": "table does not exist on this replica - schema is out of sync"
+  },
+  {
+    "errno": 1050,
+    "expected_disposition": "structural",
+    "expected_reason": "table already exists - conflicting DDL"
+  },
+  {
+    "errno": 1051,
+    "expected_disposition": "structural",
+    "expected_reason": "unknown table - conflicting DDL"
+  },
+  {
+    "errno": 1054,
+    "expected_disposition": "structural",
+    "expected_reason": "unknown column - schema drift"
+  },
+  {
+    "errno": 1049,
+    "expected_disposition": "structural",
+    "expected_reason": "unknown database - schema drift"
+  },
+  {
+    "errno": 1091,
+    "expected_disposition": "structural",
+    "expected_reason": "cannot drop; object missing - schema drift"
+  },
+  {
+    "errno": 1194,
+    "expected_disposition": "repairable",
+    "expected_reason": "table is marked as crashed and should be repaired"
+  },
+  {
+    "errno": 1195,
+    "expected_disposition": "repairable",
+    "expected_reason": "table is marked as crashed and the last repair failed"
+  },
+  {
+    "errno": 1034,
+    "expected_disposition": "repairable",
+    "expected_reason": "incorrect key file for table; index needs rebuilding"
+  },
+  {
+    "errno": 126,
+    "expected_disposition": "repairable",
+    "expected_reason": "index file for the table is corrupt"
+  },
+  {
+    "errno": 145,
+    "expected_disposition": "repairable",
+    "expected_reason": "table file is marked as crashed"
+  },
+  {
+    "errno": 9999,
+    "expected_disposition": "unknown",
+    "expected_reason": "unclassified SQL error 9999"
+  }
+]
